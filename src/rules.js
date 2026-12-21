@@ -262,8 +262,15 @@ export class Performance {
           const q = p.q / p.total;
           const reward = this.d.phraseBase * (0.5 + 0.5 * q);
           ev.phraseReward = reward;
-          if (this.rampage) this.rampageEnd += RULES.rampageDuration * reward / 100; // extend
-          else this.meter = Math.min(100, this.meter + reward);
+          // The HUD reports the actual gain, including the cap on a nearly full meter.
+          if (this.rampage) {
+            ev.rampageAdded = RULES.rampageDuration * reward / 100;
+            this.rampageEnd += ev.rampageAdded;
+          } else {
+            const before = this.meter;
+            this.meter = Math.min(100, before + reward);
+            ev.rageAdded = this.meter - before;
+          }
           ev.events.push('phraseComplete');
           if (this.meter >= 100 && !this.rampage) ev.events.push('rampageReady');
         }

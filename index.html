@@ -319,7 +319,7 @@ h1.logo{width:100%;display:flex;justify-content:center;background:none;-webkit-t
   <div class="ov side" id="tutAsk">
     <div class="seal">Tutorial</div>
     <h2>Combat training</h2>
-    <p class="small" style="max-width:440px;margin:0 auto">Follow eight slow-motion drills. Learn to shoot, hold, trigger Rampage and dodge incoming projectiles. You can’t die in training.</p>
+    <p class="small" style="max-width:440px;margin:0 auto">Follow nine drills. Learn to shoot, earn Rage with flaming notes, activate Rampage, hold and dodge. You can’t die in training.</p>
     <div class="row"><button class="big" id="tutAskGo">Start tutorial</button><button class="minor" id="tutAskSkip">Skip tutorial</button></div>
   </div>
 
@@ -390,7 +390,7 @@ h1.logo{width:100%;display:flex;justify-content:center;background:none;-webkit-t
         <li><b>Campaign:</b> pick a mission. Start with Mission 1. Each clear opens the next mission on that difficulty only. Clear all 20 on Hard to unlock Expert. Each mission keeps your best score and grade (S to D) per difficulty.</li>
         <li><b>Free Play:</b> any unlocked track with no chart and no damage. Fire whenever you like and make your own beat; demons keep coming, and Rage refills on its own.</li>
         <li><b>Daily:</b> one mission a day with a twist such as Mirror, Double Time or One Life (two on Sundays). Clear it on any difficulty to keep your streak going.</li>
-        <li><b>Tutorial:</b> eight slow-motion drills covering the left gun, the right gun, both guns, Rampage, holds and dodging. You can’t die in training.</li>
+        <li><b>Tutorial:</b> nine drills covering both guns, earning Rage, activating Rampage, holds and dodging. You can’t die in training.</li>
       </ul>
       </section>
       <section data-tab="Scoring">
@@ -403,7 +403,8 @@ h1.logo{width:100%;display:flex;justify-content:center;background:none;-webkit-t
       </section>
       <section data-tab="Rampage">
       <h3>Rampage</h3>
-      <p>Markers in a spiked ring of fire, tagged RAGE, are a rage phrase. Hit the whole phrase to fill the rage meter. When the skull glows, swipe up or down on either side of the screen: your multiplier doubles (up to ×8), you heal fast and the world drains to grey while the blood stays red.</p>
+      <p>Hit every flaming note in a <b>Rage phrase</b>. The meter fills when you finish the phrase. Accurate hits earn more Rage. Miss one and the remaining flames in that phrase go out. You keep any Rage you already earned. Watch for the next flaming notes.</p>
+      <p>Once the meter is full, swipe up or down on either side or tap the glowing skull to activate <b>Rampage</b>. Every note burns until Rampage ends. Your multiplier doubles (up to ×8), you heal fast and the world drains to grey while the blood stays red.</p>
       </section>
       <section data-tab="Tips">
       <h3>Tips</h3>
@@ -495,7 +496,7 @@ h1.logo{width:100%;display:flex;justify-content:center;background:none;-webkit-t
 </div>
 <script>addEventListener('error',function(e){var m=document.getElementById('splashMsg');if(m)m.textContent='Error: '+(e.message||e)+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')';});addEventListener('unhandledrejection',function(e){var m=document.getElementById('splashMsg');if(m)m.textContent='Error: '+(e.reason&&e.reason.message||e.reason);});</script>
 <script type="module" src="src/fit.js?v=7"></script>
-<script type="module" src="src/boot.js?v=4"></script>
+<script type="module" src="src/boot.js?v=6"></script>
 <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetWarning">
   <div class="resetKicker">Save data</div>
   <h2 id="resetTitle">Reset all progress?</h2>

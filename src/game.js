@@ -11,7 +11,7 @@ import {art,preloadRealm} from './requiem.js?v=109';
 // DEADBEAT — game loop, input, HUD, rhythm indicators, menus.
 import { SONG, SONGS, TUTORIAL, setSong, DIFF_ORDER, buildSongEvents, sectionAtBar, sectionAtTime, barDur, stepDur, stepTime, stepAt, barTime, barAt, bossBar, bossPhaseBar, totalBars, sectionStart, notesFromBars } from './song.js?v=61';
 import { bossFor } from './bosses.js?v=53';
-import { DIFFS, RULES, Performance } from './rules.js?v=103';
+import { DIFFS, RULES, Performance } from './rules.js?v=104-rage';
 import { AudioEngine, loadAssets, loadTrack, practiceTrack } from './audio.js?v=123';
 import { World, planEncounters } from './world.js?v=111';
 import { Post } from './post.js?v=105';
@@ -169,18 +169,20 @@ window.DEADBEAT = { debug, get eng() { return audio.eng; }, get voState() { cons
 // Tutorial: about a minute on the menu theme, charted on its beat map (a bar here is two beats of the theme, ~1.2 s;
 // the theme's bar 0 starts just before the recording does). About 7 s of music play before the first note arrives, and
 // every set of notes is followed by two empty bars, so the track is clear (notes take ~1.9 s to arrive) before the next
-// lesson's first note appears. Left, then right, then alternating, then both guns, then a Rampage, holds and dodges.
+// lesson's first note appears. Left, then right, then alternating, then both guns, then earning Rage, activating Rampage, holds and dodges.
+// Two four-shot phrases. On Easy, even two all-Good clears fill the meter.
+const TUT_PHRASES = [[27, 28], [31, 32]];
 const TUT = [
   { from: 7, to: 9, pat: 'L.......L.......' },
   { from: 12, to: 14, pat: 'R.......R.......' },
   { from: 17, to: 19, pat: 'L...R...L...R...' },
   { from: 22, to: 24, pat: 'B.......B.......' },
-  { from: 27, to: 28, pat: '................', rage: true },
-  { from: 29, to: 31, pat: 'L...R...L...R...', rage: true },
-  { from: 34, to: 36, pat: 'l.......r.......' },
+  ...TUT_PHRASES.map(([from, to]) => ({ from, to, pat: 'L.......R.......' })),
+  { from: 37, to: 39, pat: 'L...R...L...R...', rage: true },
+  { from: 42, to: 44, pat: 'l.......r.......' },
 ];
-const TUT_DODGE = 39; // the dodge lessons: left at 39-40, right at 43-44
-const TUT_END = 47;   // the tutorial fades out at this bar
+const TUT_DODGE = 47; // left at 47-48, right at 51-52
+const TUT_END = 55;   // the tutorial fades out at this bar
 const DRILL_FREE = 15, DRILL_END = 20; // dodge drills: lessons at 7-8 and 11-12, then four dodges on their own, then out
 // Bullet time starts when a lesson's note is this close (song seconds): most of the way in, so it reaches the
 // crosshair a couple of seconds later at TUT_SLOW speed.
@@ -199,17 +201,64 @@ const LESSONS = [
   { from: 12, to: 14, kind: 'R', title: 'RIGHT GUN', col: '#2ee6ff', lines: ['Tap RIGHT as it lands'] },
   { from: 17, to: 19, kind: 'LR', title: 'LEFT, RIGHT, LEFT, RIGHT', col: '#fff', lines: ['Amber left, cyan right'] },
   { from: 22, to: 24, kind: 'B', title: 'BOTH GUNS', col: '#ff3df2', lines: ['Tap both sides at once'] },
-  { from: 27, to: 28, kind: 'rage', title: 'RAMPAGE', col: '#ff3a2a', lines: ['Swipe up or down'] },
-  { from: 34, to: 36, kind: 'H', title: 'HOLD: FULL AUTO', col: '#ffe08a', lines: ['Press and keep holding'] },
+  { from: 27, to: 32, kind: 'charge', title: 'EARN RAGE', col: '#ffad42', lines: ['Hit all 4 flaming notes to earn Rage'] },
+  { from: 34, to: 36, kind: 'rage', title: 'RAMPAGE READY', col: '#ff5931', lines: ['Swipe up or down to activate Rampage'] },
+  { from: 42, to: 44, kind: 'H', title: 'HOLD: FULL AUTO', col: '#ffe08a', lines: ['Press and keep holding'] },
   ...dodgeLessons(TUT_DODGE),
 ];
 const lessonMatch = (n, kind) => kind==='dodge'? n.kind==='dodge' : kind === 'H' ? n.kind === 'hold' : n.kind && n.kind !== 'tap' ? false
   : kind === 'L' ? n.side === 'L' && !n.both : kind === 'R' ? n.side === 'R' && !n.both : kind === 'B' ? n.both : !n.both;
+// Retry only the four training taps in the broken phrase. They are separated
+// from the other drills by two empty bars. Banked Rage and earlier hits persist.
+function repeatRagePhrase(p, id) {
+  const ph = p.phrases[id];
+  const first = p.notes.findIndex(n => n.phrase === id);
+  const start = barTime(TUT_PHRASES[id][0] - 2);
+  for (const n of p.notes) if (n.phrase === id) {
+    n.judged = false; n.result = null; n.dt = null;
+  }
+  Object.assign(ph, { judged: 0, q: 0, failed: false, done: false });
+  p.cursor = first; p.lastT = start;
+  G.chargeRetry = true; G.chargeStarted = false;
+  G.coach = G.lesFb = G.phraseMsg = G.judgeFx = G.tip = null;
+  G.fx.length = 0;
+  // Replay the same musical pickup and the encounters attached to these taps.
+  G.drumIdx = songEvents.drums.findIndex(e => e.t >= start);
+  if (G.drumIdx < 0) G.drumIdx = songEvents.drums.length;
+  G.planIdx = G.plan.findIndex(e => e.notes.includes(p.notes[first].id));
+  if (G.planIdx < 0) G.planIdx = G.plan.length;
+  world.enemies.length = 0;
+  G.vis = null; G.st = start;
+  audio.eng.play(audio.play || audio.T, start, 1, 0.16);
+  return true;
+}
+
+function teachRage(p, st, now, i) {
+  const id = TUT_PHRASES.findIndex((_, j) => !p.phrases[j].done || p.phrases[j].failed);
+  if (id < 0) return;
+  const ph = p.phrases[id];
+  if (ph.done && ph.failed && st >= ph.last + 0.55) return repeatRagePhrase(p, id);
+  if (ph.first - st > G.d.lead) return;
+  if (G.chargeId !== id) { G.chargeId = id; G.chargeStarted = false; }
+  if (G.chargeStarted || ph.judged || ph.first - st >= TUT_SLOW_AT) return;
+  G.chargeStarted = true;
+  G.les = { i, note: p.notes.find(n => n.phrase === id), t0: now };
+  audio.eng.setRate(TUT_SLOW, 0.3);
+}
+
 function tutorialStep(p, st, now) {
   const bar = barAt(st), eng = audio.eng;
   if (G.les) { // in bullet time: wait for the lesson to be answered
     const L = G.lessons[G.les.i], n = G.les.note;
     let over = false, ok = false;
+    if (L.kind === 'charge') {
+      // Only slow the first shot on a fresh attempt. Give a retry more time.
+      if (n.judged) {
+        G.les = null;
+        eng.setRate(G.chargeRetry && !p.phrases[n.phrase].failed ? 0.68 : 1, 0.35);
+      }
+      return;
+    }
     if (L.kind === 'rage') { over = p.rampage; ok = over; if (!over && now - G.les.t0 > 16000) { activateRampage(); over = ok = true; } }
     else if (L.kind === 'H') { // a hold: back to full speed once it's caught, then the lesson ends with its tail
       const tail = G.byId.get(n.tail);
@@ -229,11 +278,20 @@ function tutorialStep(p, st, now) {
   }
   for (let i = 0; i < G.lessons.length; i++) {
     const L = G.lessons[i]; if (G.lessDone.has(i)) continue;
-    if (bar > L.to) { G.lessDone.add(i); continue; } // moved on without passing: carry on
+    if (L.kind === 'charge') {
+      if (p.rampageReady || p.rampages > 0) { G.lessDone.add(i); continue; }
+      return teachRage(p, st, now, i);
+    }
     if (L.kind === 'rage') {
-      if (bar >= L.from) { p.meter = 100; eng.readyCue(true); G.readyCueT = now; G.les = { i, note: null, t0: now }; eng.setRate(0.2, 0.35); }
+      // The player can also swipe as soon as the second reward lands.
+      if (p.rampages > 0) { G.lessDone.add(i); continue; }
+      if (bar >= L.from && p.rampageReady) {
+        G.les = { i, note: null, t0: now };
+        eng.setRate(TUT_SLOW, 0.35);
+      }
       return;
     }
+    if (bar > L.to) { G.lessDone.add(i); continue; } // moved on without passing: carry on
     const n = p.notes.find((m) => !m.judged && m.bar >= L.from && m.bar <= L.to && lessonMatch(m, L.kind) && m.t > st);
     if (n && n.t - st < TUT_SLOW_AT && !(n.both && n.side === 'R')) {
       G.les = { i, note: n, t0: now };
@@ -246,7 +304,7 @@ function tutorialStep(p, st, now) {
 function tutorialNotes(short) {
   const bars = Array.from({ length: TUT_END }, () => '................');
   for (const seg of TUT) for (let bar = seg.from; bar <= seg.to; bar++) bars[bar] = seg.pat;
-  const sd=(i)=>stepTime(i),notes=short?[]:notesFromBars(bars,[],{},sd);
+  const sd=(i)=>stepTime(i),notes=short?[]:notesFromBars(bars,TUT_PHRASES,{},sd);
   for(const lesson of short?DRILLS:LESSONS.slice(-2)) {
     for(let bar=lesson.from;bar<=lesson.to;bar++)
       notes.push(dodgeNote(notes.length,bar*16+4,sd,lesson.dir));
@@ -281,7 +339,7 @@ function newRun(diffKey, isDemo, kind = 'campaign', assist = null, speed = 1, tr
   const noteEnemy = new Map(); for (const p of plan) for (const id of p.notes) noteEnemy.set(id, p.id);
   const lastT = free ? Math.min(barTime(totalBars()), SONG.dur) - 0.5 : perf.notes[perf.notes.length - 1].t;
   const boss = bossFor(SONG);
-  world.reset(); world.setStage(SONG.id); world.setBoss(boss); world.prewarm(); preheat(); FIRE = fireFrames(); fireRot(FIRE); rageRing(); marker(hud, 'L', -999, -999, 1, -1); hudSet(); // build everything first-use before the song
+  world.reset(); world.setStage(SONG.id); world.setBoss(boss); world.prewarm(); preheat(); FIRE = fireFrames(); fireRot(FIRE); marker(hud, 'L', -999, -999, 1, -1); hudSet(); // build everything first-use before the song
   const bossAttacks = perf.notes.filter((n) => n.atk && (!n.both || n.side === 'L')).map((n) => n.id); // the first note of each boss attack
   return {
     kind, free, tut, short, lessons:short?DRILLS:LESSONS, assist, daily, mods, hidden: mods.includes('hidden'), speed: assist || crus ? speed : 1, song: SONG, byId, les: null, lessDone: new Set(), dts: [], strayBar: null, lesFb: null, coach: null, tutDt: [], beat: 60 / SONG.bpm, freeShots: 0, freeHold: { L: null, R: null }, onBeat: 0, freeNext: 2, freeId: 1000, tip: null,
@@ -651,9 +709,17 @@ function judgeEvents(r) {
   const p = G.perf, eng = audio.eng;
   for (const e of r.events || []) {
     if (e === 'milestone') { G.milestone = { n: p.combo, t: performance.now() }; eng.chime('milestone'); }
-    if (e === 'phraseComplete') { G.phraseMsg = { ok: true, v: Math.round(r.phraseReward), t: performance.now() }; eng.chime('phrase'); }
+    if (e === 'phraseComplete') {
+      const gain = r.rageAdded || 0;
+      const reward = r.rampageAdded ? '+' + r.rampageAdded.toFixed(1) + 's RAMPAGE'
+        : gain >= 0.5 ? '+' + Math.round(gain) + ' RAGE' : 'RAGE FULL';
+      G.phraseMsg = { ok: true, reward, ready: p.rampageReady, t: performance.now() };
+      // A full meter already has its own ignition cue.
+      if (!p.rampageReady || !gain) eng.chime('phrase');
+      if (G.tut && G.chargeRetry) { G.chargeRetry = false; eng.setRate(1, 0.35); }
+    }
     if (e === 'phraseFailed') G.phraseMsg = { ok: false, t: performance.now() };
-    if (e === 'rampageReady') { eng.readyCue(true); G.readyCueT = performance.now(); G.readyT = performance.now(); }
+    if (e === 'rampageReady' && r.rageAdded > 0) { eng.readyCue(true); G.readyCueT = performance.now(); G.readyT = performance.now(); }
     if (e === 'failed') failRun();
     if (e === 'down') G.downMsg = performance.now();
   }
@@ -1195,7 +1261,7 @@ function step(now, dt) {
         else {const r = p.fire(n.side, at); handleShot(n.side, r, n.t);}
       } }
     }
-    if ((ap === 'demo' || ap === 'perfect') && !debug.holdRampage && p.rampageReady && (p.combo >= 30 || p.health < 40)) activateRampage();
+    if ((!G.tut || lessonKind() === 'rage') && (ap === 'demo' || ap === 'perfect') && !debug.holdRampage && p.rampageReady && (p.combo >= 30 || p.health < 40)) activateRampage();
   }
   // gameplay rules tick
   for (const ev of p.update(ti)) {
@@ -1211,13 +1277,20 @@ function step(now, dt) {
       h.next = Math.max(h.next + G.beat / 4, st - 0.05); freeAuto(side, st);
     }
   }
-  if (G.tut) { // guided: you can't die, and Rage is handed to you for the Rampage lesson
+  if (G.tut) { // Training uses real phrase rewards and keeps the player alive.
     p.health = Math.max(p.health, 40); p.failed = false;
-    tutorialStep(p, st, now);
+    if (tutorialStep(p, st, now)) return; // a missed training phrase has rewound
     const bar = barAt(st);
     // no prompts ahead of the lessons (the slow-motion card explains each one); only a nudge to keep firing in Rampage
     const seg = !G.short && TUT.find((x) => bar >= x.from && bar <= x.to);
     G.tip = !G.les && seg?.rage && p.rampage ? 'RAMPAGE! Keep firing!' : null;
+    if (!G.short && !G.les && !p.rampages && !p.rampageReady && G.chargeId != null) {
+      const ph = p.phrases[G.chargeId];
+      if (ph.failed) G.tip = 'Phrase broken. Try all 4 again.';
+      else if (!ph.done && ph.judged) G.tip = 'RAGE PHRASE   ' + ph.judged + ' / ' + ph.total + '     ·     Hit every flame';
+      else if (ph.done) G.tip = 'Finish one more phrase to fill the meter';
+      else if (G.chargeRetry) G.tip = 'Try again. Hit every flaming note.';
+    }
   }
   if (p.failed && !G.finished) failRun();
   if (!G.finished) audio.eng.lifeTick?.(G.free ? 1 : p.health / RULES.maxHealth); // low health: muffle + heartbeat
@@ -1443,7 +1516,12 @@ function drawLessonFront(c, p, cx, cy, st, now) {
     c.fillText(`DRILL  0${G.les.i+1} / 0${G.lessons.length}     ·     SLOW MOTION`,cx,by+U*3.4);
     c.font=FONT(U*5.1); c.fillStyle=L.col; c.fillText(L.title,cx,by+U*9.1,bw-U*9);
     c.font=FONT(U*3.55); c.fillStyle='#fff2df';
-    c.fillText(L.lines[0],cx,by+U*15,bw-U*6);
+    let instruction = L.lines[0];
+    if (L.kind === 'charge') {
+      instruction = G.chargeRetry ? 'A miss breaks the phrase. Hit all 4 again.' :
+        G.chargeId === 1 ? 'Hit all 4 to fill the Rage meter' : instruction;
+    }
+    c.fillText(instruction,cx,by+U*15,bw-U*6);
     for(let i=0;i<G.lessons.length;i++){
       c.fillStyle = i===G.les.i ? L.col : i<G.les.i ? '#c39b66' : '#59392d';
       c.fillRect(cx+(i-G.lessons.length*.5)*U*5,by+bh-U*1.45,U*4,U*.7);
@@ -1736,11 +1814,57 @@ function drawBottom(c, p, now, st, A) {
   const ph = Object.entries(p.phrases).find(([, v]) => st >= v.first - 1.2 && st <= v.last + 0.3 && !v.done);
   c.textAlign = 'right';
   if (ph) { const v = ph[1]; c.fillStyle = v.failed ? '#ff5a50' : '#ffe9a0'; c.fillText(v.failed ? 'PHRASE BROKEN' : `RAGE PHRASE ${v.judged}/${v.total}`, mx + bw, ly); }
-  else if (G.phraseMsg && now - G.phraseMsg.t < 1400) { c.fillStyle = G.phraseMsg.ok ? '#ffe9a0' : '#ff5a50'; c.fillText(G.phraseMsg.ok ? `NAILED +${G.phraseMsg.v}` : 'PHRASE BROKEN', mx + bw, ly); }
+  else if (G.phraseMsg && !G.phraseMsg.ok && now - G.phraseMsg.t < 1400) {
+    c.fillStyle = '#ff5a50'; c.fillText('PHRASE BROKEN', mx + bw, ly);
+  }
   noShade(c);
   // ---- the medallion (the Rampage button sits on top of it)
   drawMedallion(c, cx, ey, er, p, now, A);
+  if (G.phraseMsg?.ok) drawPhraseReward(c, G.phraseMsg, now, mx, by, bw, bh, ly, A);
 }
+
+// A single local flash on the meter, followed by a trail of sparks. Keep
+// the reward separate from the next phrase counter and the judgement lane.
+function drawPhraseReward(c, msg, now, x, y, w, h, labelY, A) {
+  const t = Math.max(0, (now - msg.t) / 1000);
+  if (t >= 1.35) return;
+  // Reserve space for the centred swipe ribbon even if the player swipes mid-effect.
+  const left = msg.ready ? Math.max(x, W / 2 + A.readyRib[0].width * U / (2 * A.ribU) + U * 1.5) : x;
+  const width = Math.min(w, W - left - U * 3);
+  const still = options.reduce, mid = left + width / 2;
+  c.save();
+  const sweep = Math.min(1, t / .46);
+  if (!still && sweep < 1) {
+    c.save();
+    c.beginPath(); c.rect(x, y, w, h); c.clip();
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = .60 * (1 - sweep);
+    c.fillStyle = '#ff7417'; c.fillRect(x, y, w, h);
+    c.fillStyle = '#fff3ae'; c.fillRect(x + w * (1.18 * sweep - .18), y, .18 * w, h);
+    c.restore();
+  }
+  const lift = still ? 0 : U * 1.6 * Math.pow(1 - Math.min(1, t / .2), 3);
+  const top = labelY - U * 14.5 + lift, height = U * 10.5;
+  c.globalAlpha = Math.min(1, (1.35 - t) / .28);
+  trainingPlate(c, mid, top, width, height, '#ff8228');
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = FONT(U * 2.75); c.fillStyle = '#ffbd75';
+  c.fillText('PHRASE COMPLETE', mid, top + U * 2.7, width - U * 3);
+  c.font = FONT(U * 4.4); c.fillStyle = '#fff3cc';
+  c.fillText(msg.reward, mid, top + U * 7.1, width - U * 3);
+  if (!still && t < .62) {
+    const q = t / .62;
+    c.globalAlpha = 1 - q;
+    for (let i = 0; i < 12; i++) {
+      const dx = (i % 2 ? 1 : -1) * (width * .44 + U * (3 + i % 4) * q);
+      const dy = top + height * .8 - U * (10 + i % 5 * 3) * q + 7 * U * q * q;
+      c.fillStyle = i % 3 ? '#ff7925' : '#fff0a4';
+      c.fillRect(mid + dx, dy, U * .45, U * (.45 + (i % 3) * .32));
+    }
+  }
+  c.restore();
+}
+
 
 // The Rampage medallion: a skull in a thorned iron ring, with a pixel fire behind it that rises with Rage, roars out of
 // the top when Rampage is ready, and drains white-hot while it runs. Three drawImages (plate, fire, ring and skull);
@@ -1863,27 +1987,6 @@ function drawHoldBeam(c, cx, cy, sock, D, side, k0, k1, now, held) {
   if (held) { c.font = FONT(U * 2.2); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = '#fff2c0'; c.fillText('FULL AUTO', cx + sg * (sock + U * 6), cy - U * 2.6); }
 }
 
-// The Rage phrase ring: twelve baked frames (it turns and flickers), RAGE tag included, drawn scaled to the note.
-const RRING = { u: 0, R: 0, frames: [] };
-function rageRing() {
-  if (RRING.u && U <= RRING.u * 1.15) return RRING;
-  RRING.u = U; RRING.R = U * 2.4 * 2.9 * 1.15; RRING.frames = [];
-  const R0 = RRING.R, half = Math.ceil(R0 * 1.75) + 4;
-  for (let i = 0; i < 12; i++) {
-    const cv = document.createElement('canvas'); cv.width = cv.height = half * 2; const c = cv.getContext('2d'), x = half, y = half;
-    const fl = 0.75 + Math.sin(i * 1.7) * 0.25, rot = i * TAU / 20 / 12, t = i * 70;
-    c.fillStyle = `rgba(255,70,10,${0.28 * fl})`; c.beginPath(); c.arc(x, y, R0 * 1.15, 0, TAU); c.fill();
-    c.beginPath();
-    for (let j = 0; j < 20; j++) { const a = rot + j * TAU / 20, r = j % 2 ? R0 * 0.82 : R0 * (1.12 + 0.12 * Math.sin(t / 60 + j)); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
-    c.closePath(); c.lineWidth = Math.max(3, U * 0.55) * R0 / (U * 2.4 * 2.3); c.strokeStyle = '#000'; c.stroke();
-    c.lineWidth *= 0.58; c.strokeStyle = `rgb(255,${120 + 80 * fl | 0},30)`; c.stroke();
-    c.font = FONT(Math.max(9, U * 1.9) * R0 / (U * 2.4 * 2.3)); c.textAlign = 'center'; c.textBaseline = 'bottom';
-    c.lineWidth = Math.max(2, U * 0.4) * R0 / (U * 2.4 * 2.3); c.strokeStyle = '#000'; c.strokeText('RAGE', x, y - R0 * 1.18); c.fillStyle = '#ffb030'; c.fillText('RAGE', x, y - R0 * 1.18);
-    RRING.frames.push(cv);
-  }
-  return RRING;
-}
-
 // Markers are drawn ahead by the visual calibration, so arrows that are tapped by eye land on the audio beat.
 function vshift() { return S.vlag == null ? 0 : clamp((S.vlag - S.offset) / 1000, -0.25, 0.25); }
 function drawIndicators(c, p, cx, cy, st, now) {
@@ -1917,18 +2020,18 @@ function drawIndicators(c, p, cx, cy, st, now) {
     const size = options.noteSize/100 * U * (1.45 + (1 - k) * 0.75);
     c.globalAlpha = opacity*clamp((1 - k) * 8, 0, 1) * (k < 0 ? clamp(1 + k * 8, 0, 1) : 1) * (G.hidden ? hiddenAlpha(k) : 1);
     if (G.hidden && c.globalAlpha < 0.01) continue;
-    if (n.phrase >= 0) { // Rage phrase notes: they fill the Rampage meter, so they burn: a spiked ring of fire and a RAGE tag
-      const R0 = size * NOTE_SCALE * 2.3, fr = rageRing(), f = fr.frames[((now / 70 + n.id * 3) | 0) % fr.frames.length], w = f.width * R0 / fr.R;
-      c.drawImage(f, x - w / 2, y - w / 2, w, w); // ring, glow and tag in one baked frame
-    }
+    // Read the phrase each frame. A miss extinguishes even notes already travelling
+    // towards the sockets. Rampage keeps every marker burning for its full duration.
+    const burning = p.rampage || (n.phrase >= 0 && p.phrases[n.phrase]?.failed === false);
+    const fire = burning ? now + (n.id || 0) * 73 : null;
     if(n.kind==='dodge'){
       const label=n.dir==='L'?'DODGE LEFT':'DODGE RIGHT';
-      marker(c,n.dir==='L'?'DL':'DR',x,y,size,sg,p.rampage ? now+(n.id||0)*73 : null);
+      marker(c,n.dir==='L'?'DL':'DR',x,y,size,sg,fire);
       const tx=clamp(x,U*9,W-U*9);
       c.save();c.fillStyle='#041512';c.fillRect(tx-U*8.6,y-U*8.1,U*17.2,U*4);
       c.font=FONT(Math.max(10*DPR,U*2.65));c.fillStyle='#96ffcf';c.textAlign='center';c.textBaseline='middle';
       c.fillText(label,tx,y-U*6.16,U*16.2);c.restore();
-    }else marker(c, n.both ? 'B' : n.side, x, y, size, sg,p.rampage ? now+(n.id||0)*73 : null);
+    }else marker(c, n.both ? 'B' : n.side, x, y, size, sg, fire);
     c.globalAlpha = opacity;
   }
   // hit bursts at the sockets
