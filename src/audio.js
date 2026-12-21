@@ -314,6 +314,20 @@ export class AudioEngine {
     await Promise.race([resumed, new Promise((r) => setTimeout(r, 1500))]);
   }
 
+  // Minimising: stop the clock and the silent unlock element (iOS pauses that element in the background anyway).
+  sleep() {
+    try { this.unlockEl?.pause(); } catch (e) {}
+    return this.ctx.suspend().catch(() => {});
+  }
+  // Coming back. iOS keeps the context suspended ("interrupted") and the unlock element paused until a tap; without that
+  // element the ringer switch mutes the page. So this runs once straight away and again from the next tap: it restarts the
+  // element, plays a one-sample buffer, and resumes the context if `resume` (not while a mission is paused).
+  wake(resume = true) {
+    try { if (this.unlockEl?.paused) { const pr = this.unlockEl.play(); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
+    try { const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource(); s.buffer = b; s.connect(this.ctx.destination); s.start(0); } catch (e) {}
+    return resume && this.ctx.state !== 'running' ? this.ctx.resume().catch(() => {}) : Promise.resolve();
+  }
+
   // Song clock. `perf` is a performance.now() timestamp (e.g. an input event's timeStamp).
   ctxTimeAt(perf = performance.now()) {
     const c = this.ctx;

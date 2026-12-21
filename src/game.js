@@ -12,7 +12,7 @@ import {art,preloadRealm} from './requiem.js?v=109';
 import { SONG, SONGS, TUTORIAL, setSong, DIFF_ORDER, buildSongEvents, sectionAtBar, sectionAtTime, barDur, stepDur, stepTime, stepAt, barTime, barAt, bossBar, bossPhaseBar, totalBars, sectionStart, notesFromBars } from './song.js?v=61';
 import { bossFor } from './bosses.js?v=53';
 import { DIFFS, RULES, Performance } from './rules.js?v=103';
-import { AudioEngine, loadAssets, loadTrack, practiceTrack } from './audio.js?v=122';
+import { AudioEngine, loadAssets, loadTrack, practiceTrack } from './audio.js?v=123';
 import { World, planEncounters } from './world.js?v=110';
 import { Post } from './post.js?v=105';
 import { Achievements } from './achievements.js?v=36';
@@ -890,15 +890,24 @@ function togglePause() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !(G && G.finished)) togglePause(); });
 // Minimising the game or switching apps silences it everywhere (menus, results, the ending, calibration): the audio clock
 // stops while the page is hidden and starts again when it is back, unless the game is paused or held upright.
-let hiddenHold = false;
+// iOS only lets the audio start again from a tap, so the first tap after coming back wakes it too.
+let hiddenHold = false, wakeArmed = false;
+const WAKE_ON = ['pointerdown', 'touchend', 'mousedown', 'keydown'];
+const mayPlay = () => mode !== 'paused' && !heldCal && !upright.matches;
+function armWake() {
+  if (wakeArmed) return;
+  wakeArmed = true;
+  const h = () => { wakeArmed = false; for (const t of WAKE_ON) removeEventListener(t, h, true); if (!document.hidden) audio.eng?.wake(mayPlay()); };
+  for (const t of WAKE_ON) addEventListener(t, h, true);
+}
 function hideAudio() {
   const eng = audio.eng;
   if (!eng?.ctx) return;
-  if (document.hidden) { if (eng.ctx.state !== 'closed') { hiddenHold = true; eng.pause().catch(() => {}); } }
-  else if (hiddenHold) { hiddenHold = false; if (mode !== 'paused' && !heldCal && !upright.matches) eng.resume().catch(() => {}); }
+  if (document.hidden) { if (eng.ctx.state !== 'closed') { hiddenHold = true; eng.sleep(); } }
+  else if (hiddenHold) { hiddenHold = false; eng.wake(mayPlay()); armWake(); }
 }
 document.addEventListener('visibilitychange', hideAudio);
-addEventListener('pagehide', () => { if (audio.eng?.ctx && audio.eng.ctx.state === 'running') { hiddenHold = true; audio.eng.pause().catch(() => {}); } });
+addEventListener('pagehide', () => { if (audio.eng?.ctx && audio.eng.ctx.state !== 'closed') { hiddenHold = true; audio.eng.sleep(); } });
 addEventListener('pageshow', () => { if (!document.hidden) hideAudio(); });
 
 function failRun() {
