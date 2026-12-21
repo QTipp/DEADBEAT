@@ -1,0 +1,71 @@
+/* One screen, no scrolling: see src/fit.js. Loaded after the main styles. */
+.ov{overflow-y:hidden}.ov.fitScroll{overflow-y:auto}
+.ov>.ovIn{display:flex;flex-direction:column;align-items:center;width:100%;flex:none;max-width:100%}
+@media (orientation:landscape){ .ov.side>.ovIn{width:min(640px,58vw)} }
+.ovIn>*{max-width:100%}
+.ovIn [hidden]{display:none!important}
+/* How to play tabs */
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:2px 0 8px}
+.tabs button{min-height:40px;padding:4px 10px;font-size:14px;background:rgba(20,8,10,.7);border-color:#3a1a20;letter-spacing:.04em}
+.tabs button[aria-selected=true]{border-color:var(--red);background:#3a0710;color:#fff}
+.howto section>h3:first-child{margin-top:2px}
+/* pager */
+.pgLab{min-width:3.6em;text-align:center;color:var(--dim);font-size:14px;align-self:center}
+.pgBtn{min-width:48px;font-size:22px;line-height:1;padding:4px 10px}
+.pgBtn:disabled{opacity:.35;cursor:default}
+.ov .row{align-items:center}
+/* short screens: phones in landscape, Safari with its bars showing */
+@media (max-height:540px){
+  h1{font-size:clamp(42px,min(13vw,19vh),120px)}
+  .sub{margin:4px 0 8px}
+  .choose{margin:0 0 4px;font-size:13px}
+  button{min-height:44px;padding:6px 12px;font-size:15px}
+  .minor{min-height:40px;padding:5px 12px;font-size:13px}
+  .big{font-size:26px;padding:7px 28px}
+  .row{margin-top:8px;gap:8px}
+  .pills .diff{min-height:40px;padding:4px 10px}
+  h2{font-size:clamp(26px,10vh,44px);margin:0 0 2px}
+  .tag{margin:2px 0 8px;font-size:14px;line-height:1.3}
+  .small{margin:2px 0}
+  .help{margin-top:8px}
+  .missions{gap:6px;margin:4px 0}
+  .mis{min-height:48px;padding:4px 8px}
+  .mis .n,.mis .g{font-size:26px}.mis b{font-size:18px}.mis small{font-size:11px}
+  .panel{padding:6px 12px}
+  .panel label{margin:0;font-size:14px;gap:8px}
+  .panel label.check{margin:4px 0;align-items:center}
+  .panel .small{font-size:12px;line-height:1.3}
+  input[type=range]{height:30px}
+  .ov.side .res,.res{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0}
+  .res div{padding:2px 8px}
+  .res span{font-size:11px;line-height:1.25}
+  .res b{font-size:16px;line-height:1.25}
+  .rhead{gap:12px}
+  .rank{font-size:clamp(44px,15vh,72px)}
+  .achHead{margin:2px 0;font-size:11px}
+  .achChip{font-size:14px;padding:2px 8px 2px 4px}
+  .achGrid{gap:5px;margin:4px 0}
+  .ach{padding:4px 8px}.ach .achI{font-size:20px}.ach b{font-size:16px}.ach small{font-size:11px;line-height:1.2}
+  #achBarW{margin:2px auto}
+  .howto h3{font-size:19px;margin:6px 0 2px}
+  .howto p,.howto li{font-size:14px;line-height:1.35}
+  #calTarget{width:84px;height:84px;margin:8px auto}
+  #loadBar{margin-top:8px}
+}
+/* very short (Safari landscape with the tab bar on a small iPhone) */
+@media (max-height:360px){
+  .sub{margin:2px 0 4px}
+  .row{margin-top:6px}
+  h1{font-size:clamp(40px,min(12vw,17vh),100px)}
+}
+/* narrow portrait: results grid in 3 columns */
+@media (orientation:portrait) and (max-width:520px){ .res{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-height:540px){
+  .tabs button{padding:4px 8px;font-size:13px}
+  #results .row{gap:6px}
+  #results .row button{padding-inline:10px}
+  #results .big{padding-inline:18px}
+  #resAch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px}
+  #resAch .achChips{width:auto;margin:0}
+  #resNote{line-height:1.25}
+}

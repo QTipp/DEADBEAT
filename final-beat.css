@@ -1,0 +1,181 @@
+/* Scoped to the finale. Size typography against the short landscape edge. */
+#game :is(#finalBeat,#fbBanner,#fbHall,#theFinalBeat)[hidden]{display:none!important}
+#finalBeat{position:absolute;inset:0;z-index:16;background:#090508;color:#ffedd0;font:500 min(3.2vh,1.95vw)/1.15 Oswald,sans-serif;touch-action:none;text-align:center;overflow:hidden;isolation:isolate;--fbGold:#ffc56b}
+#finalBeat *{box-sizing:border-box}
+#finalBeat .fbWrap{width:min(100%,207vh);margin:auto;height:100%;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:max(1.8vh,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-left),env(safe-area-inset-right)) max(2vh,env(safe-area-inset-bottom));gap:1.4vh;background:radial-gradient(ellipse at 50% 48%,#44121477,transparent 69%),linear-gradient(105deg,#16080b,#060406 43%,#1f090d);isolation:isolate}
+#game .fbArt{position:relative;display:block;overflow:hidden;pointer-events:none;flex:none;line-height:0}
+#game .fbArt img{position:absolute;max-width:none;height:auto;pointer-events:none}
+#game .fbArt.fbPortrait{position:absolute;left:0;top:50%;transform:translateY(-50%);height:auto;width:45%;mask-image:linear-gradient(to right,black 81%,transparent 100%);-webkit-mask-image:linear-gradient(to right,black 81%,transparent 100%);z-index:-1}
+#game #menu.fbWon{background:#10080a}
+#game #menu.fbWon>.backdrop,#game #menu.fbWon .seal{display:none!important}
+#game #menu.fbWon>.fbPortrait{width:49%;z-index:0}
+#game #menu.fbWon h1.logo{height:min(15vh,8vw);margin:0 auto 1vh}
+#game #menu.fbWon .row{margin-top:1.35vh}
+#game #menu.fbWon #fbBanner,#game #menu.fbWon #fbHall{display:flex;align-items:center;justify-content:center;gap:2%;background:linear-gradient(130deg,#3f261c,#100809 52%,#3a2014);border:1px solid #c78a49;box-shadow:inset 0 0 0 3px #130709;color:#ffce82;font:600 min(3.45vh,2.16vw)/1.16 Oswald;text-transform:uppercase;width:100%;letter-spacing:.05em;padding:.65vh 1vw;min-height:8vh;clip-path:var(--cut);margin:1.5vh auto}
+#game #fbBanner small{display:block;font-size:.68em;color:#fff1db;letter-spacing:.14em}
+#game #fbBanner .fbCrest{height:8vh;mask-image:radial-gradient(ellipse,#000 50%,transparent 72%)}
+#game #menu.fbWon #fbHall{font-size:min(3.3vh,2vw);min-height:9vh}
+#game #menu.fbWon .options{margin-top:0}
+#game #results #theFinalBeat{background:linear-gradient(#be1311,#760306);border:1px solid #fc9b4b}
+#finalBeat .fbSide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;width:55%;margin-left:auto}
+#finalBeat .fbTitle{font:400 min(10.5vh,6vw)/.96 'Pirata One',serif;text-shadow:0 .22rem #570806,0 0 .8em #bd241644;letter-spacing:.015em}
+#finalBeat .fbTitle b{color:var(--fbGold);font-weight:400;margin-left:1vw}
+#finalBeat .fbKicker,#finalBeat .fbRibbon{color:var(--fbGold);text-transform:uppercase;letter-spacing:.13em;font:500 min(3.3vh,2vw)/1.23 Oswald}
+#game #finalBeat button{display:inline-flex;justify-content:center;gap:.2em;align-items:center;text-transform:uppercase;letter-spacing:.045em;color:#ffe9c8;font:600 min(3.6vh,2.2vw)/1.1 Oswald,sans-serif;background:linear-gradient(145deg,#301e1a,#100a0c);padding:1.3vh 2.1vw;min-height:min(10vh,6.2vw);min-width:7vw;border-radius:0;border:1px solid #c58d54;clip-path:var(--cut);margin:0;box-shadow:inset 0 0 0 2px #150807;cursor:pointer;touch-action:manipulation}
+#game #finalBeat button:is(.primary,.chosen,:active){background:linear-gradient(165deg,#cf2416,#790606 70%,#570709);box-shadow:inset 0 0 0 .28vh #670808,inset 0 0 0 .42vh #fa7131;border-color:#ffa473}
+#game #finalBeat button.primary{font-size:min(4.4vh,2.5vw);padding-inline:3vw}
+#game #finalBeat button:focus-visible,#game button#fbHall:focus-visible{outline:none;box-shadow:inset 0 0 0 2px #ffdf9a;filter:brightness(1.3)}
+#finalBeat .fbActions{display:flex;align-items:center;justify-content:center;gap:1vw;flex:none;width:100%}
+#finalBeat .fbGrid{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:1.2vh;margin:3vh auto}
+#finalBeat .fbLine{display:flex;align-items:center;justify-content:space-between;padding:.64vh .4vw;border-bottom:1px solid #855131a6;color:#eed8bf;line-height:1.15}
+#finalBeat .fbLine b{color:#ffdda2;font-variant-numeric:tabular-nums;font-weight:600}
+#finalBeat .fbGrid .fbLine{display:flex;flex-direction:column;border:1px solid #6c3331;gap:1.35vh;padding:2.4vh 0;font-size:min(3vh,1.85vw);background:linear-gradient(130deg,#290e1188,#15080bda);clip-path:var(--cut)}
+#finalBeat .fbGrid b{font-size:1.6em;color:#ffeece}
+#game #finalBeat .fbMore{background:none;border:none;box-shadow:none;color:#d6bda1;font-size:min(2.6vh,1.5vw);min-height:7vh;padding:.6vh 1vw}
+#finalBeat[data-screen=final] .fbActions{margin-top:3vh}
+#finalBeat .fbStats{width:87%}
+#finalBeat .fbLegacy{margin:8vh auto;line-height:1.7}
+#finalBeat .fbGrade{font:900 min(14vh,8vw)/1 'Grenze Gotisch',serif;letter-spacing:.04em;color:var(--fbGold);text-shadow:0 .04em #903b10,0 0 .2em #bf1608;animation:fbSlam .5s 1.13s both}
+@keyframes fbSlam{from{opacity:0;transform:scale(1.65)}to{opacity:1;transform:scale(1)}}
+#finalBeat[data-screen=summary] .fbSide{gap:1.32vh}
+#finalBeat[data-screen=summary] .fbTitle{font-size:min(9vh,5.2vw)}
+#finalBeat[data-screen=summary] button{margin-top:1vh}
+#finalBeat .fbCrests{display:flex;justify-content:center;gap:1.4vw;width:100%}
+#game #finalBeat .fbCrests button{position:relative;display:flex;flex-direction:column;gap:.5vh;background:none;box-shadow:none;border:none;width:min(21vw,39vh);padding:0;clip-path:none}
+#game #finalBeat .fbCrests button span:last-child{width:91%;border:1px solid #ac763a;background:linear-gradient(#2f201b,#0c080a);padding:1.65vh;clip-path:var(--cut)}
+#game #finalBeat .fbCrests button.chosen span:last-child{background:linear-gradient(#c00f09,#5b0306);border-color:#fc8533}
+#game #finalBeat .fbCrests button:focus-visible span:last-child{border-color:white;box-shadow:inset 0 0 0 1px #fff}
+#game #finalBeat .fbCrest{height:min(31vh,17vw);mask-image:radial-gradient(ellipse,black 61%,transparent 74%);-webkit-mask-image:radial-gradient(ellipse,black 61%,transparent 74%)}
+#game #finalBeat .power3{filter:brightness(1.16)}
+#game #finalBeat :is(.power4,.power5,.power6){animation:fbGlow 2.2s ease-in-out infinite alternate}
+#game #finalBeat .power5{animation-duration:1.2s}
+#game #finalBeat .power6{animation:fbPulse 1.05s infinite}
+@keyframes fbGlow{to{filter:brightness(1.38) saturate(1.4)}}
+@keyframes fbPulse{0%,30%,100%{transform:scale(1)}8%,20%{transform:scale(1.025);filter:brightness(1.3)}14%{transform:scale(1.01)}}
+#finalBeat .fbRanks{display:flex;gap:.65vw;margin-top:1.3vh}
+#game #finalBeat .fbRanks button{min-height:8.5vh;padding:.7vh 1vw}
+.fbLock{position:relative;background:#b69267;width:.59em;height:.42em;margin:.22em .18em 0 0}
+.fbLock:before{content:'';position:absolute;bottom:98%;left:18%;width:64%;box-sizing:border-box;height:.32em;border:1px solid #b69267;border-bottom:0;border-radius:.4em .4em 0 0}
+#finalBeat .fbName{font:400 min(6.2vh,3.7vw)/1 'Pirata One',serif;color:var(--fbGold)}
+#finalBeat .fbQuote{font:normal min(3.65vh,2.1vw)/1.12 Georgia,serif}
+#finalBeat .fbRibbon{border-block:1px solid #bf7632;padding:.8vh 4vw;background:linear-gradient(90deg,transparent,#960606,transparent);color:#ffe7b7}
+#finalBeat .fbPrize{height:min(42vh,24vw);mask-image:radial-gradient(ellipse,black 58%,transparent 73%);animation:fbPulse 1.05s infinite}
+#finalBeat[data-screen=award] .fbTitle{font-size:min(10.4vh,6.7vw);animation:fbSlam .5s both}
+#finalBeat[data-screen=award] .fbCrest{height:40vh}
+#finalBeat .fbSplit{display:grid;grid-template-columns:43% 53%;gap:4%;align-items:center;width:96%;font-size:min(3vh,1.9vw);margin:1vh auto}
+#finalBeat .fbSplit>div:first-child{display:flex;flex-direction:column;align-items:center;gap:1.7vh}
+#finalBeat .fbSplit .fbCrest{height:min(40vh,26vw)}
+#finalBeat .fbHint{color:#ffdeab;background:#4f0d0e80;border:1px solid #9e3828;padding:1vh;font-size:min(2.8vh,1.7vw);margin:1vh 0;line-height:1.25}
+#finalBeat .fbWarning{position:absolute;top:0;left:1%;font-size:2.2vh;background:#360607;color:#ffc57b}
+#finalBeat[data-screen=film] .fbWrap{background:#030102;overflow:hidden}
+#finalBeat[data-screen=film] .fbWrap{width:100%}
+/* The artwork fills the screen, with its own lettering and line painted out (art/final-beat/ending-clean.webp): the film draws them live. */
+#finalBeat .fbScene{position:absolute;inset:0;background:url(art/final-beat/ending-clean.webp?v=1) center 45%/cover no-repeat;z-index:-1}
+/* The film's text is live and in capitals; the artwork's own lettering stays under the mask. */
+#finalBeat .fbCaption,#finalBeat .fbFinal{text-transform:uppercase}
+#finalBeat[data-screen=film] .fbCaption{position:absolute;left:12.5%;right:12.5%;bottom:48.5%;height:auto;max-width:none;margin:auto}
+#finalBeat .fbEcg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#finalBeat .fbFinal{position:absolute;inset:0;pointer-events:none;font:400 min(10.5vh,6.3vw)/1 'Pirata One',serif}
+#finalBeat .fbFinal b{position:absolute;left:0;right:0;font-weight:400;animation:fbSlam .5s cubic-bezier(.2,.8,.3,1) both}
+#finalBeat .fbFinal b:first-child{bottom:49%}
+#finalBeat .fbFinal b:last-child{top:61.5%;animation-delay:.61s}
+#game #finalBeat .fbSkip{position:absolute;right:max(3%,env(safe-area-inset-right));bottom:max(2vh,env(safe-area-inset-bottom));font-size:2.7vh;border:none;background:#080407af;box-shadow:none;touch-action:none;min-height:9vh}
+#game #finalBeat.holding .fbSkip:after{content:'';position:absolute;bottom:0;left:0;height:3px;background:#ff301a;animation:fbHold .68s linear forwards}
+@keyframes fbHold{from{width:0}to{width:100%}}
+#game #finalBeat.quiet *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#game #finalBeat *{animation:none!important;transition:none!important}}
+@media(max-aspect-ratio:3/2){#game .fbArt.fbPortrait{mask-image:radial-gradient(ellipse at left,black 56%,transparent 76%)}}
+#finalBeat .fbGrade{display:flex;align-items:center;justify-content:center;gap:1vw}
+#finalBeat .fbGrade .wing{height:13vh;mask-image:radial-gradient(ellipse,#000 47%,transparent 76%)}
+#game #finalBeat[data-screen=award] .fbCrest{height:min(41vh,28vw)}
+#game #finalBeat .fbCrests button:not(.chosen) .fbCrest{opacity:.84}
+#game #finalBeat .fbCrests button.chosen{background:radial-gradient(ellipse,#b2160b7a,transparent 69%)}
+
+/* Theatre lighting. The live canvas on each moving plate has the exact
+   crop of its source, separate from the foreground ash and the typography. */
+#finalBeat .fbWrap{width:100%;background:radial-gradient(ellipse at 71% 18%,#331012 0,transparent 53%),linear-gradient(108deg,#1b0808,#090406 59%,#160709);overflow:hidden}
+#game #menu.fbWon{background:radial-gradient(ellipse at 76% 10%,#341417,#0b0608 63%);isolation:isolate;overflow:hidden}
+#game :is(#menu,#finalBeat) canvas:is(.fbLight,.fbAsh,.fbJewel){position:absolute;inset:0;display:block;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen}
+#game :is(#menu,#finalBeat) canvas.fbAsh{z-index:0}
+#game #menu.fbWon .ovIn{z-index:2}
+#game #menu.fbWon .fbPortrait{height:auto;width:max(49%,80vh);left:min(0px,24.5% - 40vh);transform-origin:49% 39%;mask-image:linear-gradient(to right,black 80%,transparent 99%)}
+#game #finalBeat .fbPortrait{width:max(45%,78vh);left:min(0px,22.5% - 39vh);transform-origin:50% 39%}
+#game #finalBeat[data-screen=summary] .fbPortrait{width:max(45%,84vh);left:min(0px,22.5% - 42vh);transform-origin:48% 46%}
+#game .livePlate>.fbPortrait{animation:fbDrift 10s ease-in-out infinite alternate}
+#game #menu.fbWon>.fbPortrait,#game #finalBeat[data-screen=final] .fbPortrait{top:0;transform:scale(1.012);transform-origin:48% 15%}
+#game #menu.fbWon.livePlate>.fbPortrait,#game #finalBeat[data-screen=final] .livePlate>.fbPortrait{animation-name:fbHunterCam}
+@keyframes fbHunterCam{from{transform:scale(1.012)}to{transform:scale(1.078) translateX(.5%)}}
+@keyframes fbDrift{from{transform:translate3d(-.4%,-50%,0) scale(1.014)}to{transform:translate3d(1%,-49%,0) scale(1.092)}}
+#finalBeat .fbWrap>:is(.fbSide,.fbKicker,.fbTitle,.fbHint,.fbQuote,.fbRibbon,.fbActions,.fbName,.fbCrests,.fbSplit,.fbRanks,.fbGrade,.fbRule,.fbPrize,.fbCrest,button){position:relative;z-index:1}
+#finalBeat .fbWrap>.fbNave{position:absolute;inset:0;z-index:-1;background:url(art/cathedral.webp) center/100% 100% no-repeat}
+#finalBeat .fbNave:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#060204af,transparent 30%,#09030791 52%,#0a0408ef 84%),linear-gradient(90deg,#16040942,#0c0408ea 24% 76%,#16040942)}
+#finalBeat[data-screen=award] .fbNave:after{background:radial-gradient(ellipse,#110309e8 10%,#090307a8 50%,#17050912 100%),linear-gradient(#09010566,transparent 40%,#090305bd)}
+#finalBeat[data-screen=record] .fbNave:after{background:linear-gradient(90deg,#08030657,#0b0305dd 24% 92%,#13050773),linear-gradient(#08030487,transparent,#0804079e)}
+.livePlate>.fbNave{animation:fbWalk 12s ease-in-out infinite alternate}
+@keyframes fbWalk{to{transform:scale(1.058) translateY(-.5%)}}
+#finalBeat .fbRule{position:relative;width:93%;max-width:92vh;height:1px;background:linear-gradient(90deg,transparent,#8f4827 19%,#ff4128 45%,transparent 46% 54%,#ff4128 55%,#8f4827 81%,transparent);margin:.45vh auto;flex:none;color:#ff4d31}
+#finalBeat .fbRule svg{position:absolute;left:50%;top:50%;width:12%;height:auto;transform:translate(-50%,-50%);stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;fill:none;filter:drop-shadow(0 0 3px #ff290d)}
+#finalBeat .livePlate .fbRule:after{content:'';position:absolute;top:-1px;left:0;width:10%;height:3px;background:linear-gradient(90deg,transparent,#ffe08d);filter:drop-shadow(0 0 4px red);animation:fbScanner 3.5s linear infinite}
+@keyframes fbScanner{0%,43%,53%,96%,100%{opacity:0}13%,37%,58%,83%{opacity:1}100%{left:90%}}
+#finalBeat .fbTitle{letter-spacing:.024em;color:#ffedcf;text-shadow:0 .055em #611710,0 .08em .14em #040103}
+#finalBeat .fbGrade,#finalBeat .fbName{color:#ffd88b;text-shadow:0 .04em #792509,0 0 .37em #c0240e80}
+#finalBeat .fbGrade{font-size:min(14.5vh,9vw)}
+#finalBeat .fbSide{width:54%}
+#finalBeat .fbGrid{gap:1.35vh}
+#finalBeat .fbGrid .fbLine{background:linear-gradient(105deg,#331015ba,#120809 68%);border-color:#7e3731;clip-path:none;border-radius:.55vh;box-shadow:inset 0 1px #e8976633}
+#finalBeat .fbGrid .fbLine span{color:#efc49f}
+#finalBeat .fbStats{width:93%}
+#finalBeat .fbLine{border-color:#995c3c77}
+#finalBeat .fbLine b{color:#ffe3ae}
+#finalBeat .fbStats .fbLine:first-child{background:linear-gradient(90deg,#67271950,#7a34291a);color:#ffdfad}
+#finalBeat .fbStats .fbLine{padding-inline:1vw}
+#finalBeat .fbSide .fbTitle b{display:inline-block;min-width:1.1em;font:900 .96em/.98 'Grenze Gotisch',serif;text-shadow:0 .05em #7e3003,0 0 .2em #ed661068;vertical-align:baseline}
+#finalBeat .fbWrap>.fbQuote,.fbLegacy{text-shadow:0 2px 3px #000}
+#game #finalBeat .fbWrap button{position:relative;overflow:hidden;transition:filter .15s,background-color .12s}
+#game #finalBeat .fbWrap button:active{filter:brightness(1.4)}
+@media(hover:hover){#game #finalBeat .fbWrap button:hover{filter:brightness(1.22)}}
+#game #finalBeat .livePlate button.primary:after,#game #menu.fbWon.livePlate #fbBanner:after{content:'';position:absolute;inset:0;transform:translateX(-108%);pointer-events:none;background:linear-gradient(110deg,transparent 30%,#ffe09426 48%,#fff3d858 51%,transparent 53%);animation:fbFlash 5.4s ease-in-out infinite}
+#game #menu.fbWon #fbBanner{position:relative;overflow:hidden}
+@keyframes fbFlash{0%,14%{transform:translateX(-107%)}40%,100%{transform:translateX(107%)}}
+#game #finalBeat button.fbMore{font-size:min(2.95vh,1.7vw);text-decoration:underline;text-underline-offset:.3em;text-decoration-color:#8e5341}
+#game #finalBeat button.fbMore:focus-visible{color:#ffdf8c;outline:none;box-shadow:inset 0 0 0 1px #fabe75}
+#game #finalBeat .fbCrests button{overflow:visible}
+#game #finalBeat .fbCrest{mask-image:radial-gradient(ellipse,black 55%,transparent 71%)}
+#game #finalBeat .fbCrests button:focus-visible span:last-child{box-shadow:inset 0 0 0 2px #ffedbf}
+#game #finalBeat .fbCrests button.chosen{background:radial-gradient(ellipse,#ff37117a,transparent 72%)}
+#game #finalBeat .fbCrests button span:last-child{background:linear-gradient(#301d17,#0c0709);text-shadow:0 1px 3px black}
+#game #finalBeat .fbCrests button.chosen span:last-child{background:linear-gradient(#c1170e,#680608);box-shadow:inset 0 0 0 2px #730e05,inset 0 0 0 3px #ff673a90}
+#game #finalBeat .fbCrests button:not(.chosen) .fbCrest{opacity:.88;animation:none}
+#game #finalBeat .fbPrize{height:min(41vh,23vw);max-width:90vw;mask-image:radial-gradient(ellipse,black 62%,transparent 73%)}
+#finalBeat .fbCounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.4vw}
+#finalBeat .fbCounts .fbLine:only-child{grid-column:1/-1}
+#finalBeat .fbMeter{position:relative}
+#finalBeat .fbMeter:after{content:'';position:absolute;bottom:0;left:0;width:var(--amount);height:1px;background:linear-gradient(90deg,#9b1d09,#f8be60);transform-origin:left;animation:fbFill .7s ease-out both}
+@keyframes fbFill{from{transform:scaleX(0)}}
+#finalBeat .fbSplit .fbLine{padding-block:.85vh}
+#finalBeat .fbSplit{width:90%;grid-template-columns:41% 55%}
+#finalBeat .fbSplit>div:nth-child(2){background:linear-gradient(90deg,#160809b5,#1c0a0aca);padding:1.65vh 2vw;border-block:1px solid #a56a4577}
+#finalBeat .fbSplit .fbHint{background:#380f11bb}
+#finalBeat .fbWrap .fbScene{z-index:-1;transform-origin:50% 59%;transition:filter 1.1s ease}
+#finalBeat .fbScene:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#0a0306a3 0,transparent 60%),linear-gradient(transparent 78%,#0802056b)}
+#finalBeat .livePlate>.fbScene{animation:fbReturn 17.1s ease-in-out forwards}
+@keyframes fbReturn{0%{transform:scale(1.15) translateY(-4%);opacity:.16}25%{opacity:1}65%{transform:scale(1.016)}77%{transform:scale(1.01)}78.5%{transform:scale(1.064)}100%{transform:scale(1.018)}}
+#finalBeat .fbScene.flat{filter:brightness(.42) saturate(.36)}
+#finalBeat .fbScene.return{filter:brightness(1.07) saturate(1.2);transition-duration:.17s}
+#finalBeat .fbEcg{z-index:1}
+#finalBeat[data-screen=film] :is(.fbCaption,.fbFinal){z-index:2;text-shadow:0 .055em .02em #410803,0 2px .12em #000,0 0 .24em #000,0 0 .4em #000;letter-spacing:.022em}
+#finalBeat[data-screen=film] .fbCaption{font:400 min(7.5vh,4.55vw)/1.1 'Pirata One',serif;text-wrap:balance}
+#finalBeat[data-screen=film] .fbFinal b:last-child{color:#ffd17f;text-shadow:0 .05em .01em #6b1a03,0 0 .27em #ee4b1580,0 .08em .14em black}
+#game #finalBeat .fbWrap .fbSkip{position:absolute;z-index:3;min-height:10vh;font-size:2.8vh;border:1px solid #cb986666;background:#10090aa6}
+#game #finalBeat .fbWrap .fbSkip:before{content:'»';font-size:1.3em;color:#ffbd74}
+#finalBeat[data-enter=yes] .livePlate>:is(.fbSide,.fbSplit,.fbTitle,.fbCrests){animation:fbIn .4s ease-out both}
+@keyframes fbIn{from{opacity:0;transform:translateY(2vh)}}
+#finalBeat[data-enter=yes] .livePlate .fbGrid .fbLine{animation:fbIn .33s .09s ease-out both}
+#finalBeat[data-enter=yes] .livePlate .fbGrid .fbLine:nth-child(n+4){animation-delay:.18s}
+#game #finalBeat.quiet :is(*,*:before,*:after){animation:none!important;transition:none!important}
+#game #finalBeat.quiet.holding .fbSkip:after{width:100%}
+#game #finalBeat.quiet .fbSkip:after{animation:none!important}
+@media(max-aspect-ratio:3/2){
+ #game #menu.fbWon .fbPortrait,#game #finalBeat .fbPortrait{mask-image:linear-gradient(to right,black 60%,transparent 86%)}
+ #finalBeat .fbSide{background:linear-gradient(90deg,#0b0406b3,#100507df);padding:2vh 1vw}
+}
