@@ -888,6 +888,18 @@ function togglePause() {
   }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !(G && G.finished)) togglePause(); });
+// Minimising the game or switching apps silences it everywhere (menus, results, the ending, calibration): the audio clock
+// stops while the page is hidden and starts again when it is back, unless the game is paused or held upright.
+let hiddenHold = false;
+function hideAudio() {
+  const eng = audio.eng;
+  if (!eng?.ctx) return;
+  if (document.hidden) { if (eng.ctx.state !== 'closed') { hiddenHold = true; eng.pause().catch(() => {}); } }
+  else if (hiddenHold) { hiddenHold = false; if (mode !== 'paused' && !heldCal && !upright.matches) eng.resume().catch(() => {}); }
+}
+document.addEventListener('visibilitychange', hideAudio);
+addEventListener('pagehide', () => { if (audio.eng?.ctx && audio.eng.ctx.state === 'running') { hiddenHold = true; audio.eng.pause().catch(() => {}); } });
+addEventListener('pageshow', () => { if (!document.hidden) hideAudio(); });
 
 function failRun() {
   if (G.finished || G.perf.noFail) return;
