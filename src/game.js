@@ -13,7 +13,7 @@ import { SONG, SONGS, TUTORIAL, setSong, DIFF_ORDER, buildSongEvents, sectionAtB
 import { bossFor } from './bosses.js?v=53';
 import { DIFFS, RULES, Performance } from './rules.js?v=103';
 import { AudioEngine, loadAssets, loadTrack, practiceTrack } from './audio.js?v=123';
-import { World, planEncounters } from './world.js?v=110';
+import { World, planEncounters } from './world.js?v=111';
 import { Post } from './post.js?v=105';
 import { Achievements } from './achievements.js?v=36';
 import { PerfMon } from './perfmon.js?v=50';

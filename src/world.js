@@ -1,4 +1,4 @@
-import {resetHeavy, fireHeavy, stepHeavy, drawHeavy} from './heavy-kick.js?v=1';
+import {resetHeavy, fireHeavy, stepHeavy, drawHeavy, warmHeavy} from './heavy-kick.js?v=2';
 import {drawLimb,trail} from './remains.js';
 import {orbitHunter} from './procession.js?v=102';
 import {art,hall,spatter,prepare,scatterBoss,sovereign,hunter,mob,drawPiece,revolver} from './requiem.js?v=109';
@@ -176,6 +176,7 @@ export class World {
     this.greenGlow = this.greenGlow || this.makeGlow('170,255,120');
     for (const rgb of ['150,180,255', '255,60,40', '255,110,30', '255,220,140', '255,240,200']) this.glowOf(rgb);
     this.pixGun('L'); this.pixGun('R');
+    warmHeavy(this.fx); warmHeavy(this.ctx); // the revolver sheets, on whichever layer the guns are drawn
     if (this.raster) { // the software floor reads its textures' pixels once: do that now, with the buffer, not on the first frame
       for (const st of [S, STAGES.hell]) if (st) for (const k of ['floor', 'ceil', 'wall']) if (st[k] && this.tex[st[k]]) this.raster.texel(this.tex[st[k]]);
       if (this.W) this.raster.size(this.W, this.H);

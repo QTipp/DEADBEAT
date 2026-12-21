@@ -11,10 +11,10 @@ function musicExt() { // the container the game's loader tries first (src/audio.
   try { const a = document.createElement('audio'); if (!a.canPlayType('audio/mp4; codecs="opus"') && a.canPlayType('audio/webm; codecs="opus"')) return 'webm'; } catch (e) {}
   return 'm4a';
 }
-async function ask(msg) {
+async function ask(msg, wait = 8000) {
   const reg = await navigator.serviceWorker.ready, sw = navigator.serviceWorker.controller || reg.active;
   return new Promise((res, rej) => {
-    const ch = new MessageChannel(), t = setTimeout(() => rej(new Error('no answer')), 8000);
+    const ch = new MessageChannel(), t = setTimeout(() => rej(new Error('no answer')), wait);
     ch.port1.onmessage = (e) => { clearTimeout(t); res(e.data); };
     sw.postMessage(msg, [ch.port2]);
   });
@@ -51,7 +51,7 @@ async function download() {
   let got = 0, failed = 0;
   for (const f of p.missing) {
     btn.textContent = `Downloading… ${MB(got)} of ${MB(p.missingBytes)}`;
-    try { const r = await fetch(f.path, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); await r.arrayBuffer(); } catch (e) { failed++; }
+    try { if (!(await ask({ type: 'get', path: f.path }, 180000)).ok) failed++; } catch (e) { failed++; } // the worker fetches and stores it
     got += f.size;
   }
   if (failed) { st.textContent = `${failed} file${failed > 1 ? 's' : ''} could not be downloaded. Check the connection and try again.`; btn.disabled = false; btn.textContent = 'Try again'; }

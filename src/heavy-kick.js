@@ -5,7 +5,10 @@ if (typeof Image !== 'undefined') {
   for (const side of ['L','R']) {
     const im = new Image();
     im.onload = () => {
-      if (im.naturalWidth === 1600 && im.naturalHeight === 1280) art[side] = im;
+      if (im.naturalWidth !== 1600 || im.naturalHeight !== 1280) return;
+      art[side] = im;
+      // Decode each sheet once, off the main thread, so a mission's first shot doesn't stall on it (about 50 ms on a phone).
+      if (typeof createImageBitmap === 'function') createImageBitmap(im).then((bm) => { art[side] = bm; }).catch(() => {});
     };
     im.src = new URL('../art/heavy-' + side + '.webp?v=1', import.meta.url).href;
   }
@@ -63,6 +66,14 @@ export function stepHeavy(g,dt) {
 
 // Return false during loading or in a stripped-down build so the existing
 // drawPiece path (and its sprite fallback) remains available.
+// Before a song: draw each sheet once, nearly invisibly in a corner, so the canvas has it ready for the first real frame.
+export function warmHeavy(c) {
+  if (!c || !art.L || !art.R) return;
+  c.save(); c.globalAlpha = 0.004;
+  for (const side of ['L','R']) c.drawImage(art[side], 0, 0, 320, 256, 0, 0, 4, 3);
+  c.restore();
+}
+
 export function drawHeavy(w,c,side,s,g,beat) {
   const sheet=art[side], h=g.heavy;
   if (!sheet || !h || !art.L || !art.R) return false;
