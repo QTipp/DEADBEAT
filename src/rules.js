@@ -41,9 +41,9 @@ export const RULES = {
   maxMult: 8,
   points: { perfect: 300, great: 200, good: 100, tick: 25 }, // tick: each 16th of full-auto fire while a hold note is held
   quality: { perfect: 1, great: 0.75, good: 0.4 },
-  // Rage for a completed phrase: phraseBase (60, the same on every difficulty) for an all-Perfect phrase, scaled down
-  // by accuracy to 7/12 of it at the floor, so an all-Great phrase gives about 54 and an all-Good one 45.
-  phraseFloor: 7 / 12,
+  // Rage for a completed phrase: phraseBase (60, the same on every difficulty) times the average of these, one per
+  // note: an all-Perfect phrase gives 60, all Great 45, all Good 30, and mixed hits land in between.
+  phraseRage: { perfect: 1, great: 0.75, good: 0.5 },
   milestones: [10, 25, 50, 100, 150, 200, 300],
   healMilestones: [25, 50, 100, 150, 200, 300],
   rampageDuration: 9.6,               // six bars at 150 BPM
@@ -258,12 +258,12 @@ export class Performance {
       const p = this.phrases[n.phrase];
       p.judged++;
       if (j === 'miss') { if (!p.failed) ev.events.push('phraseFailed'); p.failed = true; }
-      else p.q += RULES.quality[j];
+      else p.q += (this.d.phraseRage || RULES.phraseRage)[j];
       if (p.judged === p.total && !p.done) {
         p.done = true;
         if (!p.failed) {
           const q = p.q / p.total;
-          const reward = this.d.phraseBase * (RULES.phraseFloor + (1 - RULES.phraseFloor) * q);
+          const reward = this.d.phraseBase * q;
           ev.phraseReward = reward;
           // The HUD reports the actual gain, including the cap on a nearly full meter.
           if (this.rampage) {
