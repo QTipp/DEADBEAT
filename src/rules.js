@@ -9,28 +9,28 @@ export const DIFFS = {
     win: { perfect: 0.075, great: 0.130, good: 0.190, early: 0.250 },
     lead: 1.9, missDmg: 4,
     regen: [0, 0.9, 1.3, 1.7, 2.0], milestoneHeal: 14,
-    phraseBase: 85, rampageHeal: 70,
+    phraseBase: 60, rampageHeal: 70,
   },
   headbanger: {
     name: 'Medium', sub: 'Steady and fair',
     win: { perfect: 0.065, great: 0.115, good: 0.170, early: 0.230 },
     lead: 1.75, missDmg: 5,
     regen: [0, 0.8, 1.15, 1.5, 1.8], milestoneHeal: 12,
-    phraseBase: 80, rampageHeal: 65,
+    phraseBase: 60, rampageHeal: 65,
   },
   moshpit: {
     name: 'Hard', sub: 'Dense and demanding',
     win: { perfect: 0.055, great: 0.100, good: 0.150, early: 0.210 },
     lead: 1.6, missDmg: 6,
     regen: [0, 0.65, 0.95, 1.25, 1.5], milestoneHeal: 10,
-    phraseBase: 70, rampageHeal: 60,
+    phraseBase: 60, rampageHeal: 60,
   },
   brutal: {
     name: 'Expert', sub: 'Fast, tight and relentless',
     win: { perfect: 0.045, great: 0.085, good: 0.130, early: 0.190 },
     lead: 1.45, missDmg: 8,
     regen: [0, 0.5, 0.8, 1.05, 1.3], milestoneHeal: 8,
-    phraseBase: 65, rampageHeal: 55,
+    phraseBase: 60, rampageHeal: 55,
   },
 };
 
@@ -41,6 +41,9 @@ export const RULES = {
   maxMult: 8,
   points: { perfect: 300, great: 200, good: 100, tick: 25 }, // tick: each 16th of full-auto fire while a hold note is held
   quality: { perfect: 1, great: 0.75, good: 0.4 },
+  // Rage for a completed phrase: phraseBase (60, the same on every difficulty) for an all-Perfect phrase, scaled down
+  // by accuracy to 7/12 of it at the floor, so an all-Great phrase gives about 54 and an all-Good one 45.
+  phraseFloor: 7 / 12,
   milestones: [10, 25, 50, 100, 150, 200, 300],
   healMilestones: [25, 50, 100, 150, 200, 300],
   rampageDuration: 9.6,               // six bars at 150 BPM
@@ -260,7 +263,7 @@ export class Performance {
         p.done = true;
         if (!p.failed) {
           const q = p.q / p.total;
-          const reward = this.d.phraseBase * (0.5 + 0.5 * q);
+          const reward = this.d.phraseBase * (RULES.phraseFloor + (1 - RULES.phraseFloor) * q);
           ev.phraseReward = reward;
           // The HUD reports the actual gain, including the cap on a nearly full meter.
           if (this.rampage) {

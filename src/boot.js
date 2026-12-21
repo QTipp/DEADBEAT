@@ -12,5 +12,5 @@ await restore(() => {
 if (btn) btn.disabled = false;
 if (msg && was !== null && msg.textContent === 'Loading your save…') msg.textContent = was;
 
-await import('./game.js?v=131-rage');
+await import('./game.js?v=132-rage60');
 await import('./feedback.js?v=1');

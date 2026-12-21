@@ -11,7 +11,7 @@ import {art,preloadRealm} from './requiem.js?v=109';
 // DEADBEAT — game loop, input, HUD, rhythm indicators, menus.
 import { SONG, SONGS, TUTORIAL, setSong, DIFF_ORDER, buildSongEvents, sectionAtBar, sectionAtTime, barDur, stepDur, stepTime, stepAt, barTime, barAt, bossBar, bossPhaseBar, totalBars, sectionStart, notesFromBars } from './song.js?v=61';
 import { bossFor } from './bosses.js?v=53';
-import { DIFFS, RULES, Performance } from './rules.js?v=104-rage';
+import { DIFFS, RULES, Performance } from './rules.js?v=105-rage60';
 import { AudioEngine, loadAssets, loadTrack, practiceTrack } from './audio.js?v=123';
 import { World, planEncounters } from './world.js?v=111';
 import { Post } from './post.js?v=105';
@@ -170,8 +170,10 @@ window.DEADBEAT = { debug, get eng() { return audio.eng; }, get voState() { cons
 // the theme's bar 0 starts just before the recording does). About 7 s of music play before the first note arrives, and
 // every set of notes is followed by two empty bars, so the track is clear (notes take ~1.9 s to arrive) before the next
 // lesson's first note appears. Left, then right, then alternating, then both guns, then earning Rage, activating Rampage, holds and dodges.
-// Two four-shot phrases. On Easy, even two all-Good clears fill the meter.
+// Two four-shot phrases. Training phrases are worth a little more than a mission's (TUT_PHRASE_BASE), so that even
+// two all-Good clears fill the meter and the swipe lesson always follows.
 const TUT_PHRASES = [[27, 28], [31, 32]];
+const TUT_PHRASE_BASE = 67; // all-Perfect 67 then 33; all-Good 50 + 50
 const TUT = [
   { from: 7, to: 9, pat: 'L.......L.......' },
   { from: 12, to: 14, pat: 'R.......R.......' },
@@ -329,6 +331,7 @@ function newRun(diffKey, isDemo, kind = 'campaign', assist = null, speed = 1, tr
   const perf = new Performance(notes, diffKey);
   if(startAt)perf.lastT=startAt;
   if (mods.length) perf.d = { ...d, lead: DIFFS[diffKey].lead };
+  if (tut && !short) perf.d = { ...perf.d, phraseBase: TUT_PHRASE_BASE };
   if (assist) { // can't die. Practice keeps the windows in song time, so a slowed run is more forgiving in real time
     perf.noFail = true; // (50% speed: twice the milliseconds to land each note)
   }
