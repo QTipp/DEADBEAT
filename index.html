@@ -21,7 +21,7 @@
 
 :root{color-scheme:dark;--red:#e0102a;--blue:#2a7dff;--gold:#ffc23a;--ink:#f2e8e0;--dim:#a8968e;--bg:#050304}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.4 Oswald,'Arial Narrow',system-ui,sans-serif;
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.4 Oswald,'Arial Narrow',system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #game{position:fixed;inset:0}
 #game canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -75,7 +75,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #rampBtn.ready::after{animation:pulse .35s infinite alternate}
 @keyframes pulse{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.08)}}
 #game #perfCv{inset:auto;z-index:4;top:calc(max(8px,env(safe-area-inset-top)) + 55px);left:max(8px,env(safe-area-inset-left));width:min(210px,43vh);height:min(76px,15.55vh);pointer-events:none;border-radius:4px}
-#resPerf{font:11px/1.45 ui-monospace,Menlo,monospace;color:#cfc4bc;text-align:left;max-width:640px;background:rgba(0,0,0,.35);padding:6px 9px;border-radius:6px;margin:6px 0 0}
+#resPerf{font:11px/1.45 ui-monospace,Menlo,monospace;color:#cfc4bc;text-align:left;max-width:640px;max-height:34vh;overflow-y:auto;background:rgba(0,0,0,.35);padding:6px 9px;border-radius:6px;margin:6px 0 0}
 #pauseBtn.holding{background:#8a0a18;border-color:#ff3a4a;transition:background .6s,border-color .6s}
 #resErrW{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:4px 0}#resErrW[hidden]{display:none}#resErrW canvas#resErr{position:static;inset:auto;display:block;width:320px;height:34px;max-width:70vw;z-index:auto;pointer-events:none}
 #resErrW .small{margin:0}
